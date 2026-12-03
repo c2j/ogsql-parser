@@ -1,0 +1,116 @@
+# 英文站首页的中文对应文件。`sections` 为渲染顺序，每个键对应一个区块。
+sections:
+  - hero
+  - metrics
+  - cards
+  - steps
+  - cta
+
+hero:
+  eyebrow: openGauss / GaussDB · Rust · MIT OR Apache-2.0
+  title_lines:
+    - 手写递归下降的 SQL 解析器
+    - 为 openGauss 与 GaussDB 而生。
+  desc: >
+    不依赖解析器生成器：SQL 解析为强类型 AST，AST 序列化为 JSON，
+    JSON 还原为 SQL；同时提供格式化、语法校验、61 条反模式检测规则，
+    以及共享同一解析核心的 CLI / HTTP / MCP / stdio 多种接入方式。
+  note: 页面上的数字均可在源码中逐项核对。
+  actions:
+    - label: 快速开始
+      url: docs/getting-started/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: CLI 参考
+      url: docs/cli/
+      icon: fa-solid fa-terminal
+      style: ghost
+
+metrics:
+  eyebrow: 用数字说话
+  title: 解析器自带的能力
+  desc: 数字核验自 src/token/keyword.rs、src/linter 与 src/parser/function_registry.rs。
+  columns: 4
+  items:
+    - value: 724
+      label: 关键字
+      desc: 编译期关键字表
+      icon: fa-solid fa-font
+    - value: 981
+      label: 内置函数
+      desc: 覆盖 44 个函数域
+      icon: fa-solid fa-function
+    - value: 61
+      label: 检测规则
+      desc: 四个严重等级
+      icon: fa-solid fa-list-check
+    - value: 6
+      label: 字符编码
+      desc: UTF-8、UTF-16、GB18030、BIG5、EUC-JP、EUC-KR
+      icon: fa-solid fa-language
+
+cards:
+  eyebrow: 能力一览
+  title: 一个解析核心，多种使用方式
+  desc: CLI、HTTP API、MCP 服务器、stdio 协议与 Rust 库调用的是同一套分词器、解析器与格式化器。
+  columns: 3
+  items:
+    - name: 解析与分析
+      icon: fa-solid fa-diagram-project
+      desc: 覆盖 DML、DDL 与 PL/pgSQL 的强类型 AST，支持 JSON 序列化、SQL 指纹，解析出错时可恢复并继续解析后续语句。
+      url: docs/library/
+    - name: 格式化
+      icon: fa-solid fa-align-left
+      desc: 缩进、关键字大小写、逗号风格、行宽均可配置，DML、DDL 与 PL/pgSQL 同样支持。
+      url: docs/cli/#format
+    - name: 校验与检测
+      icon: fa-solid fa-clipboard-check
+      desc: 语法校验附带 MERGE 与 PL 变量语义检查，另有 61 条反模式规则，支持 TOML 配置。
+      url: docs/linter/
+    - name: iBatis / MyBatis XML
+      icon: fa-solid fa-file-code
+      desc: 从 Mapper XML 提取 SQL，展开动态标签，并结合 Java 源码推断参数 JDBC 类型。
+      url: docs/cli/#parse-xml
+    - name: Java 源码提取
+      icon: fa-brands fa-java
+      desc: 基于 tree-sitter，从 Java 源码的字符串与 JDBC 调用中提取内嵌 SQL。
+      url: docs/cli/#parse-java
+    - name: 随处嵌入
+      icon: fa-solid fa-plug
+      desc: 基于 stdio 的 NDJSON 长连接协议，面向 Java、Python、Node 宿主，带 panic 隔离与嵌套深度守卫。
+      url: docs/stdio/
+
+steps:
+  eyebrow: 三步上手
+  title: 从克隆到解析完成只需三条命令
+  desc: 需要 Rust 1.71 或更高版本。
+  items:
+    - title: 编译
+      icon: fa-solid fa-hammer
+      desc: 在仓库根目录构建 `ogsql` 二进制。
+      cmd:
+        code: cargo build --release --features cli
+    - title: 解析
+      icon: fa-solid fa-code
+      desc: 以 JSON 输出 AST。
+      cmd:
+        code: echo "SELECT * FROM users" | ogsql parse -j
+    - title: 检测
+      icon: fa-solid fa-list-check
+      desc: 扫描 SQL 文件目录并报告反模式。
+      cmd:
+        code: ogsql validate -d ./sql-files --lint --stats
+
+cta:
+  eyebrow: Apache-2.0 OR MIT
+  title: 作为 crate、CLI 或服务使用
+  desc: 库本身依赖精简，所有可选能力都由 cargo feature 开关控制。
+  actions:
+    - label: 阅读 crate 指南
+      url: docs/library/
+      icon: fa-solid fa-book
+      style: primary
+    - label: 参与贡献
+      url: docs/contributing/
+      icon: fa-solid fa-code-branch
+      style: ghost

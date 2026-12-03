@@ -1,0 +1,118 @@
+# Landing page for the English site. `sections` is the running order; each
+# key below is one block rendered by the Oink theme.
+sections:
+  - hero
+  - metrics
+  - cards
+  - steps
+  - cta
+
+hero:
+  eyebrow: openGauss / GaussDB · Rust · MIT OR Apache-2.0
+  title_lines:
+    - A hand-written SQL parser
+    - for openGauss and GaussDB.
+  desc: >
+    Recursive descent parsing with no parser generators: SQL to typed AST,
+    AST to JSON, JSON back to SQL — plus formatting, validation, a 61-rule
+    anti-pattern linter, and CLI / HTTP / MCP / stdio surfaces over one
+    shared parser core.
+  note: All numbers on this page are checkable against the source tree.
+  actions:
+    - label: Get started
+      url: docs/getting-started/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: CLI reference
+      url: docs/cli/
+      icon: fa-solid fa-terminal
+      style: ghost
+
+metrics:
+  eyebrow: By the numbers
+  title: What the parser ships with
+  desc: Counts verified against src/token/keyword.rs, src/linter, and src/parser/function_registry.rs.
+  columns: 4
+  items:
+    - value: 724
+      label: Keywords
+      desc: compile-time keyword table
+      icon: fa-solid fa-font
+    - value: 981
+      label: Built-in functions
+      desc: across 44 function domains
+      icon: fa-solid fa-function
+    - value: 61
+      label: Lint rules
+      desc: four severity levels
+      icon: fa-solid fa-list-check
+    - value: 6
+      label: Character encodings
+      desc: UTF-8, UTF-16, GB18030, BIG5, EUC-JP, EUC-KR
+      icon: fa-solid fa-language
+
+cards:
+  eyebrow: Capabilities
+  title: One parser core, many surfaces
+  desc: The CLI, HTTP API, MCP server, stdio protocol, and Rust library all call the same tokenizer, parser, and formatter.
+  columns: 3
+  items:
+    - name: Parse and analyze
+      icon: fa-solid fa-diagram-project
+      desc: Typed AST for DML, DDL, and PL/pgSQL with JSON serialization, query fingerprints, and error recovery that keeps parsing after the first bad statement.
+      url: docs/library/
+    - name: Format
+      icon: fa-solid fa-align-left
+      desc: Configurable indentation, keyword casing, comma style, and line width, for DML, DDL, and PL/pgSQL bodies alike.
+      url: docs/cli/#format
+    - name: Validate and lint
+      icon: fa-solid fa-clipboard-check
+      desc: Syntax validation with semantic checks for MERGE and PL variables, plus 61 anti-pattern rules with TOML configuration.
+      url: docs/linter/
+    - name: iBatis / MyBatis XML
+      icon: fa-solid fa-file-code
+      desc: Extract SQL from mapper XML, expand dynamic tags, and infer parameter JDBC types from Java sources.
+      url: docs/cli/#parse-xml
+    - name: Java source extraction
+      icon: fa-brands fa-java
+      desc: Pull embedded SQL out of string literals and JDBC calls in Java sources, backed by tree-sitter.
+      url: docs/cli/#parse-java
+    - name: Embed anywhere
+      icon: fa-solid fa-plug
+      desc: Long-lived NDJSON protocol over stdio for Java, Python, and Node hosts, with panic isolation and a nesting-depth guard.
+      url: docs/stdio/
+
+steps:
+  eyebrow: Quick start
+  title: From clone to parsed SQL in three commands
+  desc: Requires Rust 1.71 or newer.
+  items:
+    - title: Build
+      icon: fa-solid fa-hammer
+      desc: Build the `ogsql` binary from the repository root.
+      cmd:
+        code: cargo build --release --features cli
+    - title: Parse
+      icon: fa-solid fa-code
+      desc: Print the AST as JSON.
+      cmd:
+        code: echo "SELECT * FROM users" | ogsql parse -j
+    - title: Lint
+      icon: fa-solid fa-list-check
+      desc: Scan a directory of SQL files for anti-patterns.
+      cmd:
+        code: ogsql validate -d ./sql-files --lint --stats
+
+cta:
+  eyebrow: Apache-2.0 OR MIT
+  title: Use it as a crate, a CLI, or a server
+  desc: The library is dependency-light; every optional surface is behind a cargo feature flag.
+  actions:
+    - label: Read the crate guide
+      url: docs/library/
+      icon: fa-solid fa-book
+      style: primary
+    - label: Contributing
+      url: docs/contributing/
+      icon: fa-solid fa-code-branch
+      style: ghost
