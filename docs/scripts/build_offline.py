@@ -104,34 +104,70 @@ def rewrite_css(css: str, prefix: str) -> str:
     return css
 
 
+def rewrite_index_refs(obj):
+    """Rewrite search-index "ref" fields in place.
+
+    Refs are site-absolute page URLs (/PREFIX/docs/x/); they become
+    root-relative bundle paths (/docs/x/index.html) so search-result
+    navigation works when the bundle is served over http. Under file://
+    root-relative refs point at the filesystem root — a theme constraint.
+    """
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "ref" and isinstance(v, str) and v.startswith("/"):
+                p = v
+                prefix = "/" + SITE_PREFIX
+                if SITE_PREFIX and (p == prefix or p.startswith(prefix + "/")):
+                    p = p[len(prefix):]
+                if p == "":
+                    p = "/"
+                if p.endswith("/"):
+                    p += "index.html"
+                obj[k] = p
+            else:
+                rewrite_index_refs(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            rewrite_index_refs(v)
+
+
+def collect_index_refs(obj, out):
+    """Collect every "ref" string value in a search-index JSON structure."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "ref" and isinstance(v, str):
+                out.append(v)
+            else:
+                collect_index_refs(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            collect_index_refs(v, out)
+
+
+def payload_files(root: Path):
+    """Files to pack into the offline zip, plus the number skipped.
+
+    *.zip files are skipped: the output zip is written into --public-dir,
+    so a previous run's archive would otherwise be embedded in the next
+    bundle and the size would compound on every rebuild.
+    """
+    files, skipped = [], 0
+    for f in sorted(root.rglob("*")):
+        if not f.is_file():
+            continue
+        if f.suffix == ".zip":
+            skipped += 1
+            continue
+        files.append(f)
+    return files, skipped
+
+
 def process_html(html: str, root: Path, prefix: str, stats: dict) -> str:
     base = prefix  # e.g. "../../" — appends directly after "href=" etc.
 
     # 1. search index attribute -> data: URI (fetch() works on file://).
-    # The index JSON's "ref" fields are site-absolute page URLs; rewrite them
-    # to root-relative bundle paths (/docs/x/index.html) BEFORE inlining so
-    # search-result navigation works when the bundle is served over http
-    # (e.g. python3 -m http.server). Under file:// root-relative refs point
-    # at the filesystem root — a theme constraint, see README.txt.
-    def rewrite_index_refs(obj):
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                if k == "ref" and isinstance(v, str) and v.startswith("/"):
-                    p = v
-                    prefix = "/" + SITE_PREFIX
-                    if SITE_PREFIX and (p == prefix or p.startswith(prefix + "/")):
-                        p = p[len(prefix):]
-                    if p == "":
-                        p = "/"
-                    if p.endswith("/"):
-                        p += "index.html"
-                    obj[k] = p
-                else:
-                    rewrite_index_refs(v)
-        elif isinstance(obj, list):
-            for v in obj:
-                rewrite_index_refs(v)
-
+    # Index "ref" fields are rewritten to root-relative bundle paths BEFORE
+    # inlining (see rewrite_index_refs).
     def sub_search_index(m):
         path = next(g for g in (m.group("dq"), m.group("sq"), m.group("uq")) if g is not None)
         f = bundle_file(root, path)
@@ -356,14 +392,14 @@ def main() -> None:
     )
 
     zip_path = public / args.zip_name
+    payload, zips_skipped = payload_files(bundle)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for f in sorted(bundle.rglob("*")):
-            if f.is_file():
-                arc = f.relative_to(bundle)
-                info = zipfile.ZipInfo(str(arc), date_time=(1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = 0o644 << 16
-                zf.writestr(info, f.read_bytes())
+        for f in payload:
+            arc = f.relative_to(bundle)
+            info = zipfile.ZipInfo(str(arc), date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, f.read_bytes())
 
     # audit: no bare site-absolute refs may remain in attribute values
     leftovers = []
@@ -376,12 +412,35 @@ def main() -> None:
             print(f"  LEFTOVER {p}: {frag}")
         raise SystemExit(f"{len(leftovers)} site-absolute refs survived inlining")
 
+    # audit: every inlined search-index "ref" must be root-relative and
+    # resolve to a real file inside the bundle
+    bad_refs = []
+    for page in html_files:
+        text = read_text(page)
+        for m in re.finditer(r'data-td-index-src="data:application/json;base64,([^"]+)"', text):
+            try:
+                index = json.loads(base64.b64decode(m.group(1)))
+            except (ValueError, TypeError):
+                bad_refs.append((page.relative_to(bundle), "<unparseable index>"))
+                continue
+            refs = []
+            collect_index_refs(index, refs)
+            for ref in refs:
+                target = bundle / ref.lstrip("/")
+                if not ref.startswith("/") or not target.is_file():
+                    bad_refs.append((page.relative_to(bundle), ref))
+    if bad_refs:
+        for p, ref in bad_refs[:10]:
+            print(f"  BAD REF {p}: {ref}")
+        raise SystemExit(f"{len(bad_refs)} search-index refs failed the root-relative/existence check")
+
     size_mb = zip_path.stat().st_size / 1e6
     print(
         "offline bundle: {pages} pages, css={css} js={js} img={img} icon={icon} "
-        "search={search_index} rel-rewrites={rel_rewrite} preload-dropped={preload_dropped}; "
+        "search={search_index} rel-rewrites={rel_rewrite} preload-dropped={preload_dropped} "
+        "zips-skipped={zips_skipped}; "
         "zip {size:.1f} MB -> {zip}".format(
-            size=size_mb, zip=zip_path, **stats
+            size=size_mb, zip=zip_path, zips_skipped=zips_skipped, **stats
         )
     )
     shutil.rmtree(work, ignore_errors=True)

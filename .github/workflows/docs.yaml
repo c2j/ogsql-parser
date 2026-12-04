@@ -79,6 +79,7 @@ jobs:
             --baseURL "$PAGES_BASE_URL"
 
       - name: Build offline bundle
+        # --site-prefix must match the baseURL path segment in docs/hugo.yml
         run: python3 scripts/build_offline.py --public-dir public --zip-name ogsql-parser-docs-offline.zip --site-prefix ogsql-parser
 
       - name: Upload Pages artifact
