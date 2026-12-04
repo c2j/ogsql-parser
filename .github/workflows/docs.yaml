@@ -79,7 +79,7 @@ jobs:
             --baseURL "$PAGES_BASE_URL"
 
       - name: Build offline bundle
-        run: python3 scripts/build_offline.py --public-dir public --zip-name ogsql-parser-docs-offline.zip
+        run: python3 scripts/build_offline.py --public-dir public --zip-name ogsql-parser-docs-offline.zip --site-prefix ogsql-parser
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

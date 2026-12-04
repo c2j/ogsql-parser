@@ -22,6 +22,7 @@ stdlib only (CI: ubuntu python3). Usage:
 
 import argparse
 import base64
+import json
 import re
 import shutil
 import tempfile
@@ -106,14 +107,45 @@ def rewrite_css(css: str, prefix: str) -> str:
 def process_html(html: str, root: Path, prefix: str, stats: dict) -> str:
     base = prefix  # e.g. "../../" — appends directly after "href=" etc.
 
-    # 1. search index attribute -> data: URI (fetch() works on file://)
+    # 1. search index attribute -> data: URI (fetch() works on file://).
+    # The index JSON's "ref" fields are site-absolute page URLs; rewrite them
+    # to root-relative bundle paths (/docs/x/index.html) BEFORE inlining so
+    # search-result navigation works when the bundle is served over http
+    # (e.g. python3 -m http.server). Under file:// root-relative refs point
+    # at the filesystem root — a theme constraint, see README.txt.
+    def rewrite_index_refs(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k == "ref" and isinstance(v, str) and v.startswith("/"):
+                    p = v
+                    prefix = "/" + SITE_PREFIX
+                    if SITE_PREFIX and (p == prefix or p.startswith(prefix + "/")):
+                        p = p[len(prefix):]
+                    if p == "":
+                        p = "/"
+                    if p.endswith("/"):
+                        p += "index.html"
+                    obj[k] = p
+                else:
+                    rewrite_index_refs(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                rewrite_index_refs(v)
+
     def sub_search_index(m):
         path = next(g for g in (m.group("dq"), m.group("sq"), m.group("uq")) if g is not None)
         f = bundle_file(root, path)
         if f is None:
             return m.group(0)
         stats["search_index"] += 1
-        return m.group("attr") + '"data:application/json;base64,' + base64.b64encode(f.read_bytes()).decode("ascii") + '"'
+        raw = f.read_bytes()
+        try:
+            index = json.loads(raw)
+            rewrite_index_refs(index)
+            raw = json.dumps(index, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        except (ValueError, TypeError):
+            pass  # not a JSON index — inline as-is
+        return m.group("attr") + '"data:application/json;base64,' + base64.b64encode(raw).decode("ascii") + '"'
 
     html = re.sub(
         r'(?P<attr>data-td-index-src=)' + ATTR_VALUE,
@@ -128,6 +160,7 @@ def process_html(html: str, root: Path, prefix: str, stats: dict) -> str:
         href = amap.get("href", "")
         if "stylesheet" not in amap.get("rel", ""):
             return m.group(0)
+        stats["stylesheet_links"] += 1
         f = bundle_file(root, href)
         if f is None:
             return m.group(0)
@@ -272,15 +305,15 @@ def main() -> None:
 
     global SITE_PREFIX
     public = Path(args.public_dir).resolve()
-    SITE_PREFIX = args.site_prefix or detect_site_prefix(public)
     if not (public / "index.html").is_file():
         raise SystemExit(f"no index.html under {public}; build the site first")
+    SITE_PREFIX = args.site_prefix or detect_site_prefix(public)
 
     work = Path(tempfile.mkdtemp(prefix="ogsql-offline-"))
     bundle = work / "site"
     shutil.copytree(public, bundle, ignore=shutil.ignore_patterns(args.zip_name))
 
-    stats = {"pages": 0, "css": 0, "js": 0, "img": 0, "icon": 0, "search_index": 0, "rel_rewrite": 0, "preload_dropped": 0}
+    stats = {"pages": 0, "css": 0, "js": 0, "img": 0, "icon": 0, "search_index": 0, "rel_rewrite": 0, "preload_dropped": 0, "stylesheet_links": 0}
     html_files = sorted(bundle.rglob("*.html"))
     for page in html_files:
         rel = page.relative_to(bundle)
@@ -291,17 +324,32 @@ def main() -> None:
         page.write_text(html, encoding="utf-8")
         stats["pages"] += 1
 
+    # gate: pages reference external stylesheets but none could be inlined —
+    # almost always a wrong/missing --site-prefix (e.g. unminified local
+    # build where auto-detection fails). Fail loudly instead of shipping a
+    # silently broken bundle.
+    if stats["stylesheet_links"] and stats["css"] == 0:
+        raise SystemExit(
+            f"{stats['stylesheet_links']} stylesheet links found but 0 inlined; "
+            "pass --site-prefix explicitly (auto-detect only works on minified output)"
+        )
+
     readme = bundle / "README.txt"
     readme.write_text(
         "ogsql-parser 文档离线包 / ogsql-parser docs offline bundle\n"
         "\n"
-        "中文:直接双击 index.html 即可阅读,无需服务器,站内搜索也可用。\n"
-        "如浏览器限制 file:// 页面,可执行 python3 -m http.server 8000 后访问\n"
-        "http://localhost:8000/ 。\n"
+        "中文:解压后直接双击 index.html 即可阅读,样式与导航正常,无需服务器。\n"
+        "站内搜索的结果跳转需要在包根目录启动本地静态服务:\n"
+        "  python3 -m http.server 8000\n"
+        "然后访问 http://localhost:8000/ 使用搜索(file:// 下根相对链接会指向\n"
+        "文件系统根,这是浏览器与主题的限制,并非包损坏)。\n"
         "\n"
-        "English: open index.html in any browser; no server needed, in-page\n"
-        "search works offline too. If your browser restricts file:// pages,\n"
-        "run: python3 -m http.server 8000  then browse http://localhost:8000/\n"
+        "English: unzip and open index.html directly — reading, styling and\n"
+        "navigation work offline with no server. In-page search results need\n"
+        "a local static server because result links are root-relative:\n"
+        "  python3 -m http.server 8000   then browse http://localhost:8000/\n"
+        "(under file:// a root-relative link resolves against the filesystem\n"
+        "root — a browser/theme constraint, not a broken bundle).\n"
         "\n"
         "Online version: https://c2j.github.io/ogsql-parser/\n",
         encoding="utf-8",
@@ -321,7 +369,7 @@ def main() -> None:
     leftovers = []
     for page in html_files:
         text = read_text(page)
-        for m in re.finditer(r"\b(?:href|src|data-td-[a-z-]+src)\s*=\s*[\"']?/(?!/)", text):
+        for m in re.finditer(r"\b(?:href|src|poster|data-td-[a-z-]+src)\s*=\s*[\"']?/(?!/)", text):
             leftovers.append((page.relative_to(bundle), m.group(0)))
     if leftovers:
         for p, frag in leftovers[:10]:
