@@ -3,6 +3,9 @@
 > A hand-written recursive descent SQL parser for openGauss/GaussDB written in Rust  
 > 使用 Rust 编写的手写递归下降 SQL 解析器，支持 openGauss/GaussDB
 
+📄 Documentation: https://c2j.github.io/ogsql-parser/
+📄 文档站点：https://c2j.github.io/ogsql-parser/（含离线包 ogsql-parser-docs-offline.zip 下载）
+
 ---
 
 ## Project Overview / 项目概述
