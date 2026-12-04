@@ -83,7 +83,7 @@ cards:
 steps:
   eyebrow: 三步上手
   title: 从克隆到解析完成只需三条命令
-  desc: 需要 Rust 1.71 或更高版本。
+  desc: 库的 MSRV 为 Rust 1.71；CLI 二进制需 1.74+，serve 需 1.75+。
   items:
     - title: 编译
       icon: fa-solid fa-hammer

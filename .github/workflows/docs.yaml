@@ -51,6 +51,9 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         if: github.ref == 'refs/heads/main'
+        # GitHub Pages is enabled after this PR merges; until then configure-pages
+        # fails because Pages is not enabled for the repo. Don't fail the build.
+        continue-on-error: true
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Install Hugo

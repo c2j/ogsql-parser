@@ -29,21 +29,21 @@ cargo test --all-features
 cargo run --example regression
 ```
 
-The MSRV is Rust 1.71; development uses the `stable` toolchain. There is no `rust-toolchain.toml`.
+The MSRV is Rust 1.71 for the library core (default features); feature-gated binaries need more — `cli` requires 1.74+ (clap 4.x) and `serve` requires 1.75+ (axum 0.8), which is why CI verifies MSRV with `cargo test --lib` only. Development uses the `stable` toolchain. There is no `rust-toolchain.toml`.
 
 ## CI gates {#ci-gates}
 
-CI (`.github/workflows/ci.yml`) runs four jobs and every one must pass before push:
+CI (`.github/workflows/ci.yml`) runs five jobs and every one must pass before push: **Test**, **Clippy**, **Format**, **Security Audit**, and **MSRV (Rust 1.71)**. The CI commands are:
 
 ```bash
-cargo fmt --all
-cargo fmt --all -- --check
+cargo fmt --all -- --check   # CI gate: format must already be clean
 cargo clippy --all-features -- -D warnings
 cargo test --all-features
-cargo audit
+cargo audit                  # Security Audit job
+cargo test --lib             # MSRV job, on Rust 1.71
 ```
 
-`cargo fmt --all -- --check` is the most common CI failure — run `cargo fmt --all` before staging. The version lives in `Cargo.toml` and is bumped on release.
+`cargo fmt --all` itself is a local convenience that rewrites files; it is not a CI step. The check variant is the most common CI failure — run `cargo fmt --all` before staging. The version lives in `Cargo.toml` and is bumped on release.
 
 ## Windows 7 {#windows-7}
 
@@ -75,4 +75,4 @@ Pages live in `docs/content/` as language pairs: an English file without a langu
 
 ## Java connector {#java-connector}
 
-`java-connector/` is a Maven module (`io.github.c2j:ogsql-parser-java`, published to Maven Central) that embeds the parser as a managed subprocess over the [stdio protocol](/docs/stdio/). Its developer guide, including the release process, is `docs/java-developer-guide.md` in the repository.
+`java-connector/` is a Maven module (`io.github.c2j:ogsql-parser-java`) that embeds the parser as a managed subprocess over the [stdio protocol](/docs/stdio/). Maven Central publication happens at release time — see the release process in `docs/java-developer-guide.md` in the repository.

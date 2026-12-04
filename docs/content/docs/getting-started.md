@@ -10,7 +10,7 @@ OGSQL Parser is a single-crate Rust project with several binary targets. Everyth
 
 ## Prerequisites {#prerequisites}
 
-- Rust 1.71 or newer (the minimum supported Rust version is 1.71). A plain `stable` toolchain is used for all development and CI gates.
+- Rust 1.71 or newer for the core library (the MSRV is 1.71). Feature-gated binaries need more: `cli` requires Rust 1.74+ (clap 4.x) and `serve` requires 1.75+ (axum 0.8). A plain `stable` toolchain is used for all development and CI gates.
 - No database connection is needed at any point: the parser works on SQL text only and never opens files, sockets, or network connections by itself.
 
 ## Install {#install}
@@ -41,8 +41,9 @@ Capabilities are selected at compile time. The core library (tokenizer, parser, 
 | `cli` | `ogsql` binary with `parse`, `format`, `validate`, `tokenize`, `json2sql`, `serve-stdio` |
 | `ibatis` | iBatis/MyBatis XML mapper parsing (`parse-xml`, `validate-xml`) |
 | `java` | Java source SQL extraction (`parse-java`, `validate-java`) |
-| `serve` | HTTP API server with Swagger UI |
+| `serve` | HTTP API server (Swagger UI needs `utoipa-swagger-ui` too) |
 | `serve-minimal` | HTTP API server without the Swagger UI asset |
+| `utoipa-swagger-ui` | `/api-docs/swagger-ui` route (add to `serve`; `full` does not include it) |
 | `tui` | `playground` terminal UI |
 | `mcp` | `ogsql-mcp` binary and the `ogsql mcp` subcommand (implies `ibatis` and `java`) |
 | `lint-config` | TOML lint configuration file support (implied by `cli`) |

@@ -221,6 +221,7 @@ Requires the `mcp` feature. `ogsql mcp` starts the same MCP server as the standa
 ## Exit codes {#exit-codes}
 
 - `0` — the command succeeded (warnings, including lint findings, do not affect the exit code).
-- `1` — validation errors were found (parse errors, semantic errors, or `--strict` violations), or a usage error occurred (for example, a bad `--lint-config` file or a missing input file).
+- `1` — the command ran but reported errors: validation errors (parse errors, semantic errors, or `--strict` violations), or application-level usage errors such as a bad `--lint-config` file or a missing input file.
+- `2` — command-line usage errors reported by clap before the command runs (unknown subcommand or flag, missing required argument, invalid argument value).
 
-CI pipelines should treat exit code `1` as the failure signal. To make lint findings blocking, add your own check on the lint output rather than relying on the exit code.
+CI pipelines should treat any non-zero exit code as failure; use exit code `1` specifically to detect "SQL was processed but had errors", since `2` means the invocation itself was malformed.

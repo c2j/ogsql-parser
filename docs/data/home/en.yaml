@@ -85,7 +85,7 @@ cards:
 steps:
   eyebrow: Quick start
   title: From clone to parsed SQL in three commands
-  desc: Requires Rust 1.71 or newer.
+  desc: Library MSRV is Rust 1.71; feature binaries need 1.74+ (CLI) or 1.75+ (serve).
   items:
     - title: Build
       icon: fa-solid fa-hammer

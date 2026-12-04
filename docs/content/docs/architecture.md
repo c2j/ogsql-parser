@@ -54,7 +54,7 @@ java-connector/       # Maven module io.github.c2j:ogsql-parser-java
 
 ## Performance {#performance}
 
-Benchmark reports (methodology, raw numbers, and reproduction steps) live in `docs/reports/` in the repository; the headline comparison was collected on Linux x86_64 with Rust 1.96 over 9,612 GaussDB official regression statements × 5 iterations:
+Benchmark reports (methodology, raw numbers, and reproduction steps) live in `docs/reports/` in the repository; the headline comparison was collected on Linux x86_64 with Rust 1.96 over 9,612 GaussDB official regression statements × 5 iterations. Note: the ogsql-parser numbers below are from **v0.8.3**, not the current 0.11.1 — treat them as a historical baseline.
 
 | Parser | Runtime | Throughput (q/s) | Median latency | P99 latency | Memory (RSS) |
 |--------|---------|------------------|----------------|-------------|--------------|

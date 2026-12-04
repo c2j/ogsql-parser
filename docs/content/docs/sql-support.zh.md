@@ -55,7 +55,7 @@ EXPLAIN（含 ANALYZE）、事务（BEGIN/COMMIT/ROLLBACK/SAVEPOINT）、COPY、
 ## 关键字与内置函数 {#keywords-and-functions}
 
 - 编译期关键字表（`src/token/keyword.rs`）含 724 个关键字。
-- 函数注册表（`src/parser/function_registry.rs`）含 44 个函数域共 981 个内置函数，并逐函数标注开源 openGauss 与商用 GaussDB 的归属。注册表支撑 `validate --strict`（未定义函数检测）与 C001 未知 Hint 规则。
+- 函数注册表（`src/parser/function_registry.rs`）含 44 个函数域共 981 个内置函数，并逐函数标注开源 openGauss 与商用 GaussDB 的归属。注册表支撑 `validate --strict`（未定义函数检测）。C001 未知 Hint 规则与注册表无关：它对照 `src/parser/hint_validator.rs` 中的 `KNOWN_HINTS` 表校验 Hint 名称。
 
 ## 能力边界 {#limitations}
 

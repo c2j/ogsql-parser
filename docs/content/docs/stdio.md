@@ -6,7 +6,7 @@ icon: fa-solid fa-plug
 weight: 60
 ---
 
-`ogsql serve-stdio` (included in the `cli` feature, no extra dependencies) runs a long-lived, line-delimited JSON (NDJSON) request/response channel over stdin/stdout. Java, Python, and Node hosts embed the parser as a subprocess; the design mirrors MCP stdio and LSP while keeping process isolation — a crashing parser child does not take down the host JVM. The authoritative protocol spec lives in the repository at `docs/stdio-protocol.md`; this page summarizes protocol v1.
+`ogsql serve-stdio` (included in the `cli` feature, no extra dependencies) runs a long-lived, line-delimited JSON (NDJSON) request/response channel over stdin/stdout. Java, Python, and Node hosts embed the parser as a subprocess; the design mirrors MCP stdio and LSP while keeping process isolation — a crashing parser child does not take down the host JVM. The authoritative protocol spec lives in the repository at `docs/stdio-protocol.md`; this page summarizes protocol v1. The `version` field returned by `hello` is the crate version of the running binary, so it changes with each release — the example below shows `0.11.1`.
 
 ## Transport and framing {#transport}
 

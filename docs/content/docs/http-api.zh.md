@@ -6,12 +6,15 @@ icon: fa-solid fa-server
 weight: 40
 ---
 
-`ogsql serve` 通过 HTTP 暴露解析器能力。使用 `--features serve`（含 Swagger UI）或 `--features serve-minimal`（不含 Swagger UI 资源）构建：
+`ogsql serve` 通过 HTTP 暴露解析器能力。使用 `--features serve` 或 `--features serve-minimal`（不含 Swagger UI 资源的精简二进制）构建：
 
 ```bash
-cargo build --release --features serve
+cargo build --release --features serve,utoipa-swagger-ui   # 含 Swagger UI
+cargo build --release --features serve-minimal             # 无 Swagger UI
 ogsql serve
 ```
+
+`/api-docs/swagger-ui` 路由由 `utoipa-swagger-ui` feature 控制，`serve` 本身并不启用它。
 
 ## 启动服务 {#start-server}
 
@@ -45,7 +48,7 @@ XML 与 Java 端点随 feature 编译：`ibatis` 提供 `/api/parse-xml` 与 `/a
 | POST | `/api/parse-java` | Java 源码 → 提取的 SQL [feature: java] |
 | POST | `/api/validate-java` | Java 源码校验 + lint [feature: java] |
 | GET | `/api-docs/openapi.json` | OpenAPI 规范 |
-| GET | `/api-docs/swagger-ui` | Swagger UI（feature: `serve`） |
+| GET | `/api-docs/swagger-ui` | Swagger UI（feature：`serve` + `utoipa-swagger-ui`） |
 
 Swagger UI 资源在编译期嵌入二进制，服务运行无需外网。
 

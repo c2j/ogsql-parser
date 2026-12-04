@@ -124,7 +124,7 @@ let output = Parser::parse_sql_with_options(sql, ParseOptions::default());
 for fp in compute_query_fingerprints(
     &output.statements.iter().map(|si| si.statement.clone()).collect::<Vec<_>>(),
 ) {
-    println!("fingerprint: {}", fp);
+    println!("fingerprint: {}", fp.fingerprint);
 }
 
 for err in validate_merge_semantics(&output.statements) {

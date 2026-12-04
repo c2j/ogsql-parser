@@ -6,7 +6,7 @@ icon: fa-solid fa-plug
 weight: 60
 ---
 
-`ogsql serve-stdio`（属 `cli` feature，无额外依赖）在 stdin/stdout 上提供长连接的换行分隔 JSON（NDJSON）请求/响应通道。Java、Python、Node 宿主以子进程方式嵌入解析器；设计对齐 MCP stdio 与 LSP，同时保留进程隔离——解析器子进程崩溃不影响宿主 JVM。权威协议规范在仓库的 `docs/stdio-protocol.md`；本页概述 protocol v1。
+`ogsql serve-stdio`（属 `cli` feature，无额外依赖）在 stdin/stdout 上提供长连接的换行分隔 JSON（NDJSON）请求/响应通道。Java、Python、Node 宿主以子进程方式嵌入解析器；设计对齐 MCP stdio 与 LSP，同时保留进程隔离——解析器子进程崩溃不影响宿主 JVM。权威协议规范在仓库的 `docs/stdio-protocol.md`；本页概述 protocol v1。`hello` 返回的 `version` 字段是运行中二进制的 crate 版本，会随每次发布变化——下例显示 `0.11.1`。
 
 ## 传输与帧 {#transport}
 

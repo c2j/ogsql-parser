@@ -10,7 +10,7 @@ OGSQL Parser 是单 crate 的 Rust 项目，附带多个二进制目标。所有
 
 ## 环境要求 {#prerequisites}
 
-- Rust 1.71 或更新版本（最低支持版本为 1.71）。日常开发与 CI 门禁统一使用 `stable` 工具链。
+- Rust 1.71 或更新版本用于核心库（MSRV 为 1.71）。feature 化二进制要求更高：`cli` 需要 Rust 1.74+（clap 4.x），`serve` 需要 1.75+（axum 0.8）。日常开发与 CI 门禁统一使用 `stable` 工具链。
 - 全程无需连接数据库：解析器只处理 SQL 文本，自身从不打开文件、套接字或网络连接。
 
 ## 安装 {#install}
@@ -41,8 +41,9 @@ Windows 7 目标使用另一套基于 nightly 的构建方式，见[参与贡献
 | `cli` | `ogsql` 二进制，含 `parse`、`format`、`validate`、`tokenize`、`json2sql`、`serve-stdio` |
 | `ibatis` | iBatis/MyBatis XML Mapper 解析（`parse-xml`、`validate-xml`） |
 | `java` | Java 源码 SQL 提取（`parse-java`、`validate-java`） |
-| `serve` | 带 Swagger UI 的 HTTP API 服务 |
+| `serve` | HTTP API 服务（Swagger UI 还需 `utoipa-swagger-ui`） |
 | `serve-minimal` | 不含 Swagger UI 资源的 HTTP API 服务 |
+| `utoipa-swagger-ui` | `/api-docs/swagger-ui` 路由（叠加在 `serve` 上；`full` 不含此 feature） |
 | `tui` | `playground` 终端界面 |
 | `mcp` | `ogsql-mcp` 二进制与 `ogsql mcp` 子命令（隐含 `ibatis` 与 `java`） |
 | `lint-config` | TOML lint 配置文件支持（`cli` 隐含启用） |

@@ -29,21 +29,21 @@ cargo test --all-features
 cargo run --example regression
 ```
 
-MSRV 为 Rust 1.71；日常开发使用 `stable` 工具链。仓库中没有 `rust-toolchain.toml`。
+MSRV 为 Rust 1.71（仅覆盖默认 feature 的库核心）；feature 化二进制要求更高——`cli` 需 1.74+（clap 4.x），`serve` 需 1.75+（axum 0.8），CI 因此只用 `cargo test --lib` 验证 MSRV。日常开发使用 `stable` 工具链。仓库中没有 `rust-toolchain.toml`。
 
 ## CI 门禁 {#ci-gates}
 
-CI（`.github/workflows/ci.yml`）包含 4 个 job，push 前必须全部通过：
+CI（`.github/workflows/ci.yml`）包含 5 个 job，push 前必须全部通过：**Test**、**Clippy**、**Format**、**Security Audit** 与 **MSRV (Rust 1.71)**。CI 实际执行的命令是：
 
 ```bash
-cargo fmt --all
-cargo fmt --all -- --check
+cargo fmt --all -- --check   # CI 门禁：格式必须已是干净状态
 cargo clippy --all-features -- -D warnings
 cargo test --all-features
-cargo audit
+cargo audit                  # Security Audit job
+cargo test --lib             # MSRV job，在 Rust 1.71 上运行
 ```
 
-`cargo fmt --all -- --check` 是最常见的 CI 失败原因——暂存前先跑 `cargo fmt --all`。版本号在 `Cargo.toml` 中维护，发布时递增。
+`cargo fmt --all` 本身只是本地的自动格式化命令，并不是 CI 步骤；CI 只跑 `--check`。检查变体是最常见的 CI 失败原因——暂存前先跑 `cargo fmt --all`。版本号在 `Cargo.toml` 中维护，发布时递增。
 
 ## Windows 7 {#windows-7}
 
@@ -75,4 +75,4 @@ hugo --gc --minify               # 生产构建到 public/
 
 ## Java 连接器 {#java-connector}
 
-`java-connector/` 是 Maven 模块（`io.github.c2j:ogsql-parser-java`，已发布到 Maven Central），通过 [stdio 协议](/zh/docs/stdio/)以受管子进程方式嵌入解析器。开发者指南（含发布流程）在仓库的 `docs/java-developer-guide.md`。
+`java-connector/` 是 Maven 模块（`io.github.c2j:ogsql-parser-java`），通过 [stdio 协议](/zh/docs/stdio/)以受管子进程方式嵌入解析器。Maven Central 发布在发版时进行——发布流程见仓库的 `docs/java-developer-guide.md`。

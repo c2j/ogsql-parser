@@ -6,12 +6,15 @@ icon: fa-solid fa-server
 weight: 40
 ---
 
-`ogsql serve` exposes the parser over HTTP. Build with `--features serve` (includes Swagger UI) or `--features serve-minimal` (no Swagger UI asset):
+`ogsql serve` exposes the parser over HTTP. Build with `--features serve` or `--features serve-minimal` (a smaller binary without the Swagger UI asset):
 
 ```bash
-cargo build --release --features serve
+cargo build --release --features serve,utoipa-swagger-ui   # includes Swagger UI
+cargo build --release --features serve-minimal             # no Swagger UI
 ogsql serve
 ```
+
+The `/api-docs/swagger-ui` route is gated behind the `utoipa-swagger-ui` feature, which `serve` alone does not enable.
 
 ## Starting the server {#start-server}
 
@@ -45,7 +48,7 @@ Endpoints for XML and Java are compiled in only when the corresponding feature i
 | POST | `/api/parse-java` | Java source → extracted SQL [feature: java] |
 | POST | `/api/validate-java` | Java source validation with lint [feature: java] |
 | GET | `/api-docs/openapi.json` | OpenAPI specification |
-| GET | `/api-docs/swagger-ui` | Swagger UI (feature: `serve`) |
+| GET | `/api-docs/swagger-ui` | Swagger UI (features: `serve` + `utoipa-swagger-ui`) |
 
 Swagger UI assets are embedded at compile time — the server needs no internet access.
 

@@ -55,7 +55,7 @@ The tokenizer auto-detects and converts input files; no configuration is needed 
 ## Keywords and built-in functions {#keywords-and-functions}
 
 - 724 keywords in the compile-time keyword table (`src/token/keyword.rs`).
-- 981 built-in functions across 44 function domains in the registry (`src/parser/function_registry.rs`), with per-function markers distinguishing open-source openGauss from commercial GaussDB. The registry backs `validate --strict` (undefined function detection) and the C001 unknown-hint rule.
+- 981 built-in functions across 44 function domains in the registry (`src/parser/function_registry.rs`), with per-function markers distinguishing open-source openGauss from commercial GaussDB. The registry backs `validate --strict` (undefined function detection). The C001 unknown-hint rule is separate: it checks hint names against the `KNOWN_HINTS` table in `src/parser/hint_validator.rs`, not the function registry.
 
 ## Limitations {#limitations}
 

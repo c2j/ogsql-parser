@@ -10,7 +10,7 @@ cascade:
 
 ## Current release {#current}
 
-**0.11.1** — published on crates.io as `ogsql-parser` and on Maven Central as `io.github.c2j:ogsql-parser-java`. The authoritative, versioned changelog is [`CHANGELOG.md`](https://github.com/c2j/ogsql-parser/blob/main/CHANGELOG.md) in the repository.
+**0.11.1** — the current source version in `Cargo.toml`. It has not been published to crates.io or Maven Central yet; publication happens through the release process described in [`docs/java-developer-guide.md`](https://github.com/c2j/ogsql-parser/blob/main/docs/java-developer-guide.md). The authoritative, versioned changelog is [`CHANGELOG.md`](https://github.com/c2j/ogsql-parser/blob/main/CHANGELOG.md) in the repository.
 
 Recent highlights from 0.11.0:
 
@@ -26,6 +26,6 @@ The crate follows semantic versioning; the version lives in `Cargo.toml` and is 
 
 | Artifact | Where |
 |----------|-------|
-| Rust crate | [crates.io/crates/ogsql-parser](https://crates.io/crates/ogsql-parser) |
-| Java connector | Maven Central, `io.github.c2j:ogsql-parser-java` |
+| Rust crate | Source in this repository (`Cargo.toml` → `0.11.1`); crates.io publication happens at release time |
+| Java connector | Source in `java-connector/` (Maven module `io.github.c2j:ogsql-parser-java`); Maven Central publication happens at release time |
 | Binaries | Built from source; see [getting started](/docs/getting-started/#install) and [contributing](/docs/contributing/#windows-7) for the Windows 7 recipe |
