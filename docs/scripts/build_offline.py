@@ -208,37 +208,16 @@ def process_html(html: str, root: Path, prefix: str, stats: dict) -> str:
 
     html = re.sub(r"<link\b(?P<attrs>[^>]*)>", sub_icon_link, html)
 
-    # 6. remaining site-absolute hrefs/srcs -> depth-relative
-    def sub_abs(m):
-        attr, q, path = m.group("attr"), m.group("q") or "", m.group("path")
-        stats["rel_rewrite"] += 1
-        # file:// does not auto-resolve directory URLs to index.html, so
-        # page links must point at the explicit file in the bundle
-        if attr.strip() == "href":
-            if "#" in path:
-                p, tail = path.split("#", 1)
-                tail = "#" + tail
-            else:
-                p, tail = path, ""
-            if p == "" or p.endswith("/"):
-                p += "index.html"
-            path = p + tail
-        return attr + "=" + q + base + path + q
-
-    lead = r"=(?P<q>[\"']?)/" + (re.escape(SITE_PREFIX) + r"/" if SITE_PREFIX else "")
-    html = re.sub(r"(?P<attr>\b(?:href|src|poster)\s*)" + lead + r"(?P<path>[^\"'>\s]*)", sub_abs, html)
-    html = re.sub(r"(?P<attr>\bdata-td-[a-z-]+src\s*)" + lead + r"(?P<path>[^\"'>\s]*)", sub_abs, html)
-
-    # 6b. catch-all: remaining site-absolute refs that do NOT carry the
-    # baseURL path prefix (e.g. "/zh/docs/x" links emitted by the print
-    # layout) still point inside the bundle — resolve them against the
-    # bundle root the same way
-    def sub_abs_any(m):
-        attr, q, path = m.group("attr"), m.group("q") or "", m.group("path")
+    # 6. remaining site-absolute hrefs/srcs -> depth-relative.
+    # NOTE: the original closing quote is consumed by the regex and NOT
+    # re-emitted — re-adding it produced href="..."" double quotes.
+    def rewrite_abs(attr, q, path, prefixed):
+        # the regex consumes the leading "/", so a path that still starts
+        # with "/" is a protocol-relative URL (//host/...) — leave it alone
         if path.startswith("/"):
-            return m.group(0)  # protocol-relative URL (//host/...)
+            return None
         p = path
-        if SITE_PREFIX and (p == SITE_PREFIX or p.startswith(SITE_PREFIX + "/")):
+        if prefixed and SITE_PREFIX and (p == SITE_PREFIX or p.startswith(SITE_PREFIX + "/")):
             p = p[len(SITE_PREFIX):].lstrip("/")
         if attr.strip() == "href":
             if "#" in p:
@@ -248,13 +227,28 @@ def process_html(html: str, root: Path, prefix: str, stats: dict) -> str:
                 p, tail = p, ""
             if p == "" or p.endswith("/"):
                 p += "index.html"
-            path = p + tail
+            p += tail
         stats["rel_rewrite"] += 1
-        return attr + "=" + q + base + path + q
+        return attr + "=" + q + base + p + q
 
+    def make_sub(prefixed):
+        def sub(m):
+            r = rewrite_abs(m.group("attr"), m.group("q") or "", m.group("path"), prefixed)
+            return r if r is not None else m.group(0)
+        return sub
+
+    lead = r"=(?P<q>[\"']?)/" + (re.escape(SITE_PREFIX) + r"/" if SITE_PREFIX else "")
+    path_pat = r"(?P<path>[^\"'>\s]*)(?:[\"'])?"
+    html = re.sub(r"(?P<attr>\b(?:href|src|poster)\s*)" + lead + path_pat, make_sub(prefixed=True), html)
+    html = re.sub(r"(?P<attr>\bdata-td-[a-z-]+src\s*)" + lead + path_pat, make_sub(prefixed=True), html)
+
+    # 6b. catch-all: remaining site-absolute refs that do NOT carry the
+    # baseURL path prefix (e.g. "/zh/docs/x" links emitted by the print
+    # layout) still point inside the bundle — resolve them against the
+    # bundle root the same way
     html = re.sub(
-        r"(?P<attr>\b(?:href|src|poster|data-td-[a-z-]+src)\s*)=(?P<q>[\"']?)/(?P<path>[^\"'>\s]*)",
-        sub_abs_any,
+        r"(?P<attr>\b(?:href|src|poster|data-td-[a-z-]+src)\s*)=(?P<q>[\"']?)/(?P<path>[^\"'>\s]*)(?:[\"'])?",
+        make_sub(prefixed=False),
         html,
     )
 
