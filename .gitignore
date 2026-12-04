@@ -48,6 +48,14 @@ lcov.info
 /examples/gauss
 docs/reports/ogsql_bench_artifact.tar.gz
 
+# Hugo docs site artifacts
+docs/public/
+docs/resources/
+docs/.hugo_build.lock
+docs/.hugo_cache/
+docs/go.work
+docs/go.work.sum
+
 # SQLsmith harness artifacts (only regress/ is committed as guard asset)
 tests/sqlsmith/fixtures/
 tests/sqlsmith/reports/
